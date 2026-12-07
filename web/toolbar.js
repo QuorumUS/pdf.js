@@ -121,6 +121,7 @@ class Toolbar {
 
     // Bind the event listeners for click and various other actions.
     this.#bindListeners(buttons);
+    this.#bindEditorParamsEscape();
 
     this.#updateToolbarDensity({ value: toolbarDensity });
     this.reset();
@@ -175,6 +176,40 @@ class Toolbar {
 
     // Reset the Editor buttons too, since they're document specific.
     this.#editorModeChanged({ mode: AnnotationEditorType.DISABLE });
+  }
+
+  #bindEditorParamsEscape() {
+    const pairs = [
+      ["editorFreeTextButton", "editorFreeTextParamsToolbar"],
+      ["editorHighlightButton", "editorHighlightParamsToolbar"],
+      ["editorInkButton", "editorInkParamsToolbar"],
+      ["editorStampButton", "editorStampParamsToolbar"],
+    ].map(([b, p]) => [this.#opts[b], this.#opts[p]]);
+    window.addEventListener(
+      "keydown",
+      evt => {
+        if (evt.key !== "Escape") {
+          return;
+        }
+        const target = evt.target;
+        const pair = pairs.find(
+          ([button, params]) =>
+            button?.getAttribute("aria-expanded") === "true" &&
+            (button === target || params?.contains(target))
+        );
+        if (!pair) {
+          return;
+        }
+        evt.preventDefault();
+        evt.stopPropagation();
+        this.eventBus.dispatch("switchannotationeditormode", {
+          source: this,
+          mode: AnnotationEditorType.NONE,
+        });
+        pair[0].focus();
+      },
+      true
+    );
   }
 
   #bindListeners(buttons) {
