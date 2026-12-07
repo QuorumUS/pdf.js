@@ -1765,6 +1765,12 @@ dialog :link {
   box-shadow: 0 0 0 4px rgb(0 0 0) !important;
 }
 
+.toggleButton:has(> input:focus-visible) {
+  outline: 2px solid rgb(255 255 255);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px rgb(0 0 0);
+}
+
 #thumbnailView > a:focus-visible {
   outline: none !important;
   box-shadow: none !important;
