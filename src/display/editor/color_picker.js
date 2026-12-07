@@ -97,6 +97,7 @@ class ColorPicker {
     button.tabIndex = "0";
     button.setAttribute("data-l10n-id", "pdfjs-editor-colorpicker-button");
     button.setAttribute("aria-haspopup", true);
+    button.setAttribute("aria-expanded", false);
     const signal = this.#uiManager._signal;
     button.addEventListener("click", this.#openDropdown.bind(this), { signal });
     button.addEventListener("keydown", this.#keyDown.bind(this), { signal });
@@ -239,6 +240,7 @@ class ColorPicker {
         signal: this.#uiManager.combinedSignal(this.#openDropdownAC),
       });
     }
+    this.#button?.setAttribute("aria-expanded", true);
     if (this.#dropdown) {
       this.#dropdown.classList.remove("hidden");
       return;
@@ -256,6 +258,7 @@ class ColorPicker {
 
   hideDropdown() {
     this.#dropdown?.classList.add("hidden");
+    this.#button?.setAttribute("aria-expanded", false);
     this.#openDropdownAC?.abort();
     this.#openDropdownAC = null;
   }
