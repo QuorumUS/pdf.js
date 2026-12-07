@@ -135,7 +135,15 @@ class ColorPicker {
       const swatch = document.createElement("span");
       button.append(swatch);
       swatch.className = "swatch";
+      swatch.setAttribute("aria-hidden", true);
       swatch.style.backgroundColor = color;
+      const colorName = document.createElement("span");
+      colorName.className = "colorName";
+      colorName.setAttribute(
+        "data-l10n-id",
+        `${ColorPicker.#l10nColor[name]}-name`
+      );
+      button.append(colorName);
       button.setAttribute("aria-selected", color === this.#defaultColor);
       button.addEventListener("click", this.#colorSelect.bind(this, color), {
         signal,

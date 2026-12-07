@@ -65,6 +65,12 @@ class AnnotationEditorParams {
     editorFreeTextColor.addEventListener("input", function () {
       dispatchEvent("FREETEXT_COLOR", this.value);
     });
+    editorFreeTextFontSize.addEventListener("keydown", evt => {
+      if (evt.key === "Tab" && !evt.shiftKey) {
+        evt.preventDefault();
+        dispatchEvent("CREATE");
+      }
+    });
     editorInkColor.addEventListener("input", function () {
       dispatchEvent("INK_COLOR", this.value);
     });

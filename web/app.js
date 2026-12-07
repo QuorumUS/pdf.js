@@ -1143,6 +1143,13 @@ const PDFViewerApplication = {
     await (this.pdfDocument?.annotationStorage.size > 0
       ? this.save()
       : this.download());
+    this.l10n.get("pdfjs-download-complete").then(msg => {
+      const status = document.getElementById("a11yStatus");
+      if (status) {
+        status.textContent = "";
+        setTimeout(() => (status.textContent = msg), 100);
+      }
+    });
     classList.remove("wait");
   },
 

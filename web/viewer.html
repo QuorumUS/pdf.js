@@ -95,7 +95,8 @@ See https://github.com/adobe-type-tools/cmap-resources
 <!--#endif-->
   </head>
 
-  <body tabindex="0">
+  <body>
+    <div id="a11yStatus" class="visuallyHidden" role="status"></div>
     <div id="outerContainer">
 
       <div id="sidebarContainer">
@@ -190,7 +191,7 @@ See https://github.com/adobe-type-tools/cmap-resources
                       </div>
                     </div>
 
-                    <div id="findbarMessageContainer" class="toolbarHorizontalGroup" aria-live="polite">
+                    <div id="findbarMessageContainer" class="toolbarHorizontalGroup">
                       <span id="findResultsCount" class="toolbarLabel"></span>
                       <span id="findMsg" class="toolbarLabel"></span>
                     </div>
@@ -207,7 +208,7 @@ See https://github.com/adobe-type-tools/cmap-resources
                 </div>
                 <div class="toolbarHorizontalGroup">
                   <span class="loadingInput start toolbarHorizontalGroup">
-                    <input type="number" id="pageNumber" class="toolbarField" title="Page" value="1" min="1" tabindex="0" data-l10n-id="pdfjs-page-input" autocomplete="off">
+                    <input type="number" id="pageNumber" class="toolbarField" title="Page" value="1" min="1" tabindex="0" data-l10n-id="pdfjs-page-input" autocomplete="off" aria-describedby="numPages">
                   </span>
                   <span id="numPages" class="toolbarLabel"></span>
                 </div>

@@ -1753,3 +1753,41 @@ dialog :link {
     display: none;
   }
 }
+
+/* Quorum accessibility fixes (COR-4831) */
+
+#outerContainer
+  :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible,
+.editToolbar :is(button, [tabindex="0"]):focus-visible,
+#thumbnailView > a:focus-visible > .thumbnail {
+  outline: 2px solid rgb(255 255 255) !important;
+  outline-offset: 0 !important;
+  box-shadow: 0 0 0 4px rgb(0 0 0) !important;
+}
+
+#thumbnailView > a:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#findInput::placeholder {
+  color: rgb(191 191 191);
+  opacity: 1;
+}
+
+#findInput[data-status="notFound"] {
+  background-color: rgb(176 0 32);
+  color: rgb(255 255 255);
+}
+
+.colorPicker .dropdown button {
+  gap: 6px;
+  color: inherit;
+  font: message-box;
+  font-size: 12px;
+}
+
+#editorHighlightColorPicker .dropdown button {
+  flex-direction: column;
+  color: var(--main-color);
+}

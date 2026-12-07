@@ -254,6 +254,8 @@ pdfjs-find-match-count-limit =
 
 pdfjs-find-not-found = Phrase not found
 
+pdfjs-download-complete = Downloaded successfully
+
 ## Predefined zoom values
 
 pdfjs-page-scale-width = Page Width
@@ -411,14 +413,19 @@ pdfjs-editor-colorpicker-dropdown =
     .aria-label = Color choices
 pdfjs-editor-colorpicker-yellow =
     .title = Yellow
+pdfjs-editor-colorpicker-yellow-name = Yellow
 pdfjs-editor-colorpicker-green =
     .title = Green
+pdfjs-editor-colorpicker-green-name = Green
 pdfjs-editor-colorpicker-blue =
     .title = Blue
+pdfjs-editor-colorpicker-blue-name = Blue
 pdfjs-editor-colorpicker-pink =
     .title = Pink
+pdfjs-editor-colorpicker-pink-name = Pink
 pdfjs-editor-colorpicker-red =
     .title = Red
+pdfjs-editor-colorpicker-red-name = Red
 
 ## Show all highlights
 ## This is a toggle button to show/hide all the highlights.

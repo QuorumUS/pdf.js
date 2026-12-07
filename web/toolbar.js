@@ -191,12 +191,31 @@ class Toolbar {
     for (const { element, eventName, eventDetails, telemetry } of buttons) {
       element.addEventListener("click", evt => {
         if (eventName !== null) {
+          const isFromKeyboard = evt.detail === 0;
+          // The text and image tools open their own toolbar first: focus goes
+          // to its first control instead of creating an editor or opening
+          // the file picker right away.
+          const opensParamsFirst =
+            element === this.#opts.editorFreeTextButton ||
+            element === this.#opts.editorStampButton;
           eventBus.dispatch(eventName, {
             source: this,
             ...eventDetails,
             // evt.detail is the number of clicks.
-            isFromKeyboard: evt.detail === 0,
+            isFromKeyboard: isFromKeyboard && !opensParamsFirst,
           });
+          if (
+            isFromKeyboard &&
+            opensParamsFirst &&
+            element.getAttribute("aria-expanded") !== "true"
+          ) {
+            const paramsToolbar = document.getElementById(
+              element.getAttribute("aria-controls")
+            );
+            setTimeout(() =>
+              paramsToolbar?.querySelector("input, button")?.focus()
+            );
+          }
         }
         if (telemetry) {
           eventBus.dispatch("reporttelemetry", {
