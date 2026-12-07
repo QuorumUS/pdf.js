@@ -351,6 +351,7 @@ class Toolbar {
 
     if (this.hasPageLabels) {
       opts.pageNumber.value = this.pageLabel;
+      opts.pageNumber.setAttribute("aria-valuetext", this.pageLabel);
 
       opts.numPages.setAttribute(
         "data-l10n-args",
@@ -358,6 +359,7 @@ class Toolbar {
       );
     } else {
       opts.pageNumber.value = pageNumber;
+      opts.pageNumber.setAttribute("aria-valuetext", pageNumber);
     }
 
     opts.previous.disabled = pageNumber <= 1;
