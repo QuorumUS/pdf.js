@@ -120,11 +120,14 @@ class PDFFindBar {
     const announce = () => {
       clearTimeout(timeout);
       timeout = setTimeout(() => {
-        status.textContent = [this.findResultsCount, this.findMsg]
+        const text = [this.findResultsCount, this.findMsg]
           .map(el => el.textContent.trim())
           .filter(Boolean)
           .join(". ");
-      }, 250);
+        if (text !== status.textContent) {
+          status.textContent = text;
+        }
+      }, 1000);
     };
     const observer = new MutationObserver(announce);
     for (const el of [this.findResultsCount, this.findMsg]) {
