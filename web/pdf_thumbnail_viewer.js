@@ -109,8 +109,10 @@ class PDFThumbnailViewer {
       const prevThumbnailView = this._thumbnails[this._currentPageNumber - 1];
       // Remove the highlight from the previous thumbnail...
       prevThumbnailView.div.classList.remove(THUMBNAIL_SELECTED_CLASS);
+      prevThumbnailView.anchor.removeAttribute("aria-current");
       // ... and add the highlight to the new thumbnail.
       thumbnailView.div.classList.add(THUMBNAIL_SELECTED_CLASS);
+      thumbnailView.anchor.setAttribute("aria-current", "page");
     }
     const { first, last, views } = this.#getVisibleThumbs();
 
@@ -222,6 +224,7 @@ class PDFThumbnailViewer {
         // Ensure that the current thumbnail is always highlighted on load.
         const thumbnailView = this._thumbnails[this._currentPageNumber - 1];
         thumbnailView.div.classList.add(THUMBNAIL_SELECTED_CLASS);
+        thumbnailView.anchor.setAttribute("aria-current", "page");
       })
       .catch(reason => {
         console.error("Unable to initialize thumbnail viewer", reason);

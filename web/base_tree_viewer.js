@@ -151,10 +151,16 @@ class BaseTreeViewer {
     if (this._currentTreeItem) {
       // Ensure that the current treeItem-selection is always removed.
       this._currentTreeItem.classList.remove(TREEITEM_SELECTED_CLASS);
+      this._currentTreeItem
+        .querySelector(":scope > a")
+        ?.removeAttribute("aria-current");
       this._currentTreeItem = null;
     }
     if (treeItem) {
       treeItem.classList.add(TREEITEM_SELECTED_CLASS);
+      treeItem
+        .querySelector(":scope > a")
+        ?.setAttribute("aria-current", "true");
       this._currentTreeItem = treeItem;
     }
   }

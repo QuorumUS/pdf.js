@@ -121,6 +121,7 @@ class Toolbar {
 
     // Bind the event listeners for click and various other actions.
     this.#bindListeners(buttons);
+    this.#bindEditorParamsEscape();
 
     this.#updateToolbarDensity({ value: toolbarDensity });
     this.reset();
@@ -177,6 +178,40 @@ class Toolbar {
     this.#editorModeChanged({ mode: AnnotationEditorType.DISABLE });
   }
 
+  #bindEditorParamsEscape() {
+    const pairs = [
+      ["editorFreeTextButton", "editorFreeTextParamsToolbar"],
+      ["editorHighlightButton", "editorHighlightParamsToolbar"],
+      ["editorInkButton", "editorInkParamsToolbar"],
+      ["editorStampButton", "editorStampParamsToolbar"],
+    ].map(([b, p]) => [this.#opts[b], this.#opts[p]]);
+    window.addEventListener(
+      "keydown",
+      evt => {
+        if (evt.key !== "Escape") {
+          return;
+        }
+        const target = evt.target;
+        const pair = pairs.find(
+          ([button, params]) =>
+            button?.getAttribute("aria-expanded") === "true" &&
+            (button === target || params?.contains(target))
+        );
+        if (!pair) {
+          return;
+        }
+        evt.preventDefault();
+        evt.stopPropagation();
+        this.eventBus.dispatch("switchannotationeditormode", {
+          source: this,
+          mode: AnnotationEditorType.NONE,
+        });
+        pair[0].focus();
+      },
+      true
+    );
+  }
+
   #bindListeners(buttons) {
     const { eventBus } = this;
     const {
@@ -191,12 +226,30 @@ class Toolbar {
     for (const { element, eventName, eventDetails, telemetry } of buttons) {
       element.addEventListener("click", evt => {
         if (eventName !== null) {
+          const isFromKeyboard = evt.detail === 0;
+          // The text and image tools open their own toolbar first: focus goes
+          // to its first control instead of creating an editor or opening
+          // the file picker right away.
+          const opensParamsFirst =
+            element === this.#opts.editorFreeTextButton ||
+            element === this.#opts.editorStampButton;
+          // Read this before dispatching: the mode change updates
+          // aria-expanded synchronously.
+          const wasOpen = element.getAttribute("aria-expanded") === "true";
           eventBus.dispatch(eventName, {
             source: this,
             ...eventDetails,
             // evt.detail is the number of clicks.
-            isFromKeyboard: evt.detail === 0,
+            isFromKeyboard: isFromKeyboard && !opensParamsFirst,
           });
+          if (isFromKeyboard && opensParamsFirst && !wasOpen) {
+            const paramsToolbar = document.getElementById(
+              element.getAttribute("aria-controls")
+            );
+            setTimeout(() =>
+              paramsToolbar?.querySelector("input, button")?.focus()
+            );
+          }
         }
         if (telemetry) {
           eventBus.dispatch("reporttelemetry", {
@@ -301,6 +354,19 @@ class Toolbar {
       mode === AnnotationEditorType.STAMP,
       editorStampParamsToolbar
     );
+    // The tool buttons are radios: screen readers announce the selected one
+    // from aria-checked, not aria-expanded.
+    for (const button of [
+      editorFreeTextButton,
+      editorHighlightButton,
+      editorInkButton,
+      editorStampButton,
+    ]) {
+      button.setAttribute(
+        "aria-checked",
+        button.getAttribute("aria-expanded") === "true"
+      );
+    }
 
     const isDisable = mode === AnnotationEditorType.DISABLE;
     editorFreeTextButton.disabled = isDisable;
@@ -332,6 +398,7 @@ class Toolbar {
 
     if (this.hasPageLabels) {
       opts.pageNumber.value = this.pageLabel;
+      opts.pageNumber.setAttribute("aria-valuetext", this.pageLabel);
 
       opts.numPages.setAttribute(
         "data-l10n-args",
@@ -339,6 +406,7 @@ class Toolbar {
       );
     } else {
       opts.pageNumber.value = pageNumber;
+      opts.pageNumber.setAttribute("aria-valuetext", pageNumber);
     }
 
     opts.previous.disabled = pageNumber <= 1;

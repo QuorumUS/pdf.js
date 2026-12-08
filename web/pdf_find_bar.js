@@ -41,6 +41,7 @@ class PDFFindBar {
     this.entireWord = options.entireWordCheckbox;
     this.findMsg = options.findMsg;
     this.findResultsCount = options.findResultsCount;
+    this.#announceFindStatus();
     this.findPreviousButton = options.findPreviousButton;
     this.findNextButton = options.findNextButton;
     this.eventBus = eventBus;
@@ -108,6 +109,34 @@ class PDFFindBar {
       findPrevious: findPrev,
       matchDiacritics: this.matchDiacritics.checked,
     });
+  }
+
+  #announceFindStatus() {
+    const status = document.getElementById("a11yStatus");
+    if (!status) {
+      return;
+    }
+    let timeout = null;
+    const announce = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        const text = [this.findResultsCount, this.findMsg]
+          .map(el => el.textContent.trim())
+          .filter(Boolean)
+          .join(". ");
+        if (text !== status.textContent) {
+          status.textContent = text;
+        }
+      }, 1000);
+    };
+    const observer = new MutationObserver(announce);
+    for (const el of [this.findResultsCount, this.findMsg]) {
+      observer.observe(el, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
   }
 
   updateUIState(state, previous, matchesCount) {
