@@ -354,6 +354,19 @@ class Toolbar {
       mode === AnnotationEditorType.STAMP,
       editorStampParamsToolbar
     );
+    // The tool buttons are radios: screen readers announce the selected one
+    // from aria-checked, not aria-expanded.
+    for (const button of [
+      editorFreeTextButton,
+      editorHighlightButton,
+      editorInkButton,
+      editorStampButton,
+    ]) {
+      button.setAttribute(
+        "aria-checked",
+        button.getAttribute("aria-expanded") === "true"
+      );
+    }
 
     const isDisable = mode === AnnotationEditorType.DISABLE;
     editorFreeTextButton.disabled = isDisable;
