@@ -233,17 +233,16 @@ class Toolbar {
           const opensParamsFirst =
             element === this.#opts.editorFreeTextButton ||
             element === this.#opts.editorStampButton;
+          // Read this before dispatching: the mode change updates
+          // aria-expanded synchronously.
+          const wasOpen = element.getAttribute("aria-expanded") === "true";
           eventBus.dispatch(eventName, {
             source: this,
             ...eventDetails,
             // evt.detail is the number of clicks.
             isFromKeyboard: isFromKeyboard && !opensParamsFirst,
           });
-          if (
-            isFromKeyboard &&
-            opensParamsFirst &&
-            element.getAttribute("aria-expanded") !== "true"
-          ) {
+          if (isFromKeyboard && opensParamsFirst && !wasOpen) {
             const paramsToolbar = document.getElementById(
               element.getAttribute("aria-controls")
             );
