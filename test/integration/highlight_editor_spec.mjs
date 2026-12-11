@@ -1526,8 +1526,8 @@ describe("Highlight Editor", () => {
           await page.focus(getEditorSelector(1));
 
           await kbFocusPrevious(page);
-          await page.waitForSelector(
-            `.page[data-page-number="1"] > .textLayer:focus`
+          await page.waitForFunction(
+            () => !document.activeElement?.closest(".textLayer")
           );
 
           await kbFocusNext(page);

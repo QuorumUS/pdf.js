@@ -18,6 +18,7 @@ import {
   closePages,
   createPromise,
   getSpanRectFromText,
+  kbFocusNext,
   loadAndWait,
   scrollIntoView,
   waitForPageRendered,
@@ -438,5 +439,79 @@ describe("PDF viewer", () => {
         })
       );
     });
+  });
+});
+
+describe("Keyboard navigation (COR-5127)", () => {
+  let pages;
+
+  beforeAll(async () => {
+    pages = await loadAndWait("tracemonkey.pdf", ".textLayer .endOfContent");
+  });
+
+  afterAll(async () => {
+    await closePages(pages);
+  });
+
+  it("must check that the pages are not Tab stops", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll(
+              '#viewerContainer .textLayer[tabindex="0"], #viewerContainer .annotationEditorLayer[tabindex="0"]'
+            ).length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(0);
+
+        await page.focus("#secondaryToolbarToggleButton");
+        await kbFocusNext(page);
+        const isInViewer = await page.evaluate(() =>
+          document
+            .getElementById("viewerContainer")
+            .contains(document.activeElement)
+        );
+        expect(isInViewer).withContext(`In ${browserName}`).toBeFalse();
+      })
+    );
+  });
+
+  it("must check that Tab from the open sidebar toggle goes into the thumbnails", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#sidebarToggleButton");
+        await page.waitForSelector("#outerContainer.sidebarOpen");
+        await page.waitForSelector("#thumbnailView > a");
+
+        await page.focus("#sidebarToggleButton");
+        await kbFocusNext(page);
+        await page.waitForSelector(
+          '#thumbnailView > a[aria-current="page"]:focus'
+        );
+      })
+    );
+  });
+
+  it("must check that Tab from the last thumbnail returns to the toolbar", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.focus("#thumbnailView > a:last-of-type");
+        await kbFocusNext(page);
+        await page.waitForSelector("#viewFindButton:focus");
+      })
+    );
+  });
+
+  it("must check that Enter on a thumbnail opens its page", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.select("#scaleSelect", "page-fit");
+        await page.focus("#thumbnailView > a:nth-of-type(3)");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(
+          () => window.PDFViewerApplication.page === 3
+        );
+      })
+    );
   });
 });
