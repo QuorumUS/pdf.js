@@ -64,7 +64,7 @@ class TextLayerBuilder {
     this.#onAppend = onAppend;
 
     this.div = document.createElement("div");
-    this.div.tabIndex = 0;
+    this.div.tabIndex = -1;
     this.div.className = "textLayer";
   }
 
