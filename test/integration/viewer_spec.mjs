@@ -587,4 +587,35 @@ describe("Keyboard navigation (COR-5127)", () => {
       })
     );
   });
+
+  it("must check that a sidebar opened and closed at once stays out of the Tab order", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+        await page.waitForSelector("#outerContainer:not(.sidebarMoving)");
+        await page.evaluate(() => {
+          const { pdfSidebar } = window.PDFViewerApplication;
+          pdfSidebar.open();
+          pdfSidebar.close();
+        });
+        await page.focus("#sidebarToggleButton");
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Tab");
+        await page.keyboard.up("Shift");
+        await page.waitForFunction(
+          () =>
+            document.activeElement !==
+            document.getElementById("sidebarToggleButton")
+        );
+        const isInSidebar = await page.evaluate(() =>
+          document
+            .getElementById("sidebarContainer")
+            .contains(document.activeElement)
+        );
+        expect(isInSidebar).withContext(`In ${browserName}`).toBeFalse();
+      })
+    );
+  });
 });
