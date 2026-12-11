@@ -104,7 +104,7 @@ See https://github.com/adobe-type-tools/cmap-resources
           <div id="toolbarSidebarLeft">
             <div id="sidebarViewButtons" class="toolbarHorizontalGroup toggled" role="radiogroup">
               <button id="viewThumbnail" class="toolbarButton toggled" type="button" title="Show Thumbnails" tabindex="0" data-l10n-id="pdfjs-thumbs-button" role="radio" aria-checked="true" aria-controls="thumbnailView">
-                 <span data-l10n-id="pdfjs-thumbs-button-label">Thumbnails</span>
+                 <span id="viewThumbnailLabel" data-l10n-id="pdfjs-thumbs-button-label">Thumbnails</span>
               </button>
               <button id="viewOutline" class="toolbarButton" type="button" title="Show Document Outline (double-click to expand/collapse all items)" tabindex="0" data-l10n-id="pdfjs-document-outline-button" role="radio" aria-checked="false" aria-controls="outlineView">
                  <span data-l10n-id="pdfjs-document-outline-button-label">Document Outline</span>
@@ -129,7 +129,7 @@ See https://github.com/adobe-type-tools/cmap-resources
           </div>
         </div>
         <div id="sidebarContent">
-          <div id="thumbnailView">
+          <div id="thumbnailView" role="group" aria-labelledby="viewThumbnailLabel">
           </div>
           <div id="outlineView" class="hidden">
           </div>
@@ -457,7 +457,7 @@ See https://github.com/adobe-type-tools/cmap-resources
         </div>
 
         <div id="viewerContainer" tabindex="-1">
-          <div id="viewer" class="pdfViewer"></div>
+          <div id="viewer" class="pdfViewer" role="group" data-l10n-id="pdfjs-viewer-pages"></div>
         </div>
       </div> <!-- mainContainer -->
 
