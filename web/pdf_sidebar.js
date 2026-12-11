@@ -374,6 +374,7 @@ class PDFSidebar {
         return;
       }
       const thumbnail =
+        this.thumbnailView.querySelector('a[tabindex="0"]') ??
         this.thumbnailView.querySelector('a[aria-current="page"]') ??
         this.thumbnailView.querySelector("a");
       if (thumbnail) {
@@ -383,21 +384,59 @@ class PDFSidebar {
     });
 
     this.thumbnailView.addEventListener("keydown", evt => {
-      if (
-        evt.key !== "Tab" ||
-        evt.shiftKey ||
-        evt.altKey ||
-        evt.ctrlKey ||
-        evt.metaKey ||
-        evt.target !== this.thumbnailView.lastElementChild
-      ) {
+      if (evt.altKey || evt.ctrlKey || evt.metaKey) {
         return;
       }
-      const nextControl = this.#getControlAfterToggleButton();
-      if (nextControl) {
-        evt.preventDefault();
-        nextControl.focus();
+      const current = evt.target.closest?.("#thumbnailView > a");
+      if (!current) {
+        return;
       }
+      if (evt.key === "Tab") {
+        if (evt.shiftKey) {
+          return;
+        }
+        const nextControl = this.#getControlAfterToggleButton();
+        if (nextControl) {
+          evt.preventDefault();
+          nextControl.focus();
+        }
+        return;
+      }
+      if (evt.shiftKey) {
+        return;
+      }
+      if (evt.key === " ") {
+        evt.preventDefault();
+        evt.stopPropagation();
+        current.click();
+        return;
+      }
+      let target = null;
+      switch (evt.key) {
+        case "ArrowDown":
+          target = current.nextElementSibling;
+          break;
+        case "ArrowUp":
+          target = current.previousElementSibling;
+          break;
+        case "Home":
+          target = this.thumbnailView.firstElementChild;
+          break;
+        case "End":
+          target = this.thumbnailView.lastElementChild;
+          break;
+        default:
+          return;
+      }
+      evt.preventDefault();
+      evt.stopPropagation();
+      if (!target) {
+        return;
+      }
+      for (const thumbnail of this.thumbnailView.children) {
+        thumbnail.tabIndex = thumbnail === target ? 0 : -1;
+      }
+      target.focus();
     });
 
     // Buttons for switching views.

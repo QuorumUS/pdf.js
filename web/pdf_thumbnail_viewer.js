@@ -94,6 +94,12 @@ class PDFThumbnailViewer {
     });
   }
 
+  #setTabStop(anchor) {
+    for (const thumbnail of this._thumbnails) {
+      thumbnail.anchor.tabIndex = thumbnail.anchor === anchor ? 0 : -1;
+    }
+  }
+
   scrollThumbnailIntoView(pageNumber) {
     if (!this.pdfDocument) {
       return;
@@ -110,9 +116,14 @@ class PDFThumbnailViewer {
       // Remove the highlight from the previous thumbnail...
       prevThumbnailView.div.classList.remove(THUMBNAIL_SELECTED_CLASS);
       prevThumbnailView.anchor.removeAttribute("aria-current");
+      prevThumbnailView.anchor.setAttribute("aria-selected", "false");
       // ... and add the highlight to the new thumbnail.
       thumbnailView.div.classList.add(THUMBNAIL_SELECTED_CLASS);
       thumbnailView.anchor.setAttribute("aria-current", "page");
+      thumbnailView.anchor.setAttribute("aria-selected", "true");
+      if (!this.container.contains(document.activeElement)) {
+        this.#setTabStop(thumbnailView.anchor);
+      }
     }
     const { first, last, views } = this.#getVisibleThumbs();
 
@@ -225,6 +236,8 @@ class PDFThumbnailViewer {
         const thumbnailView = this._thumbnails[this._currentPageNumber - 1];
         thumbnailView.div.classList.add(THUMBNAIL_SELECTED_CLASS);
         thumbnailView.anchor.setAttribute("aria-current", "page");
+        thumbnailView.anchor.setAttribute("aria-selected", "true");
+        this.#setTabStop(thumbnailView.anchor);
       })
       .catch(reason => {
         console.error("Unable to initialize thumbnail viewer", reason);

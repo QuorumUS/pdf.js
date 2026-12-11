@@ -502,6 +502,29 @@ describe("Keyboard navigation (COR-5127)", () => {
     );
   });
 
+  it("must check that the thumbnails are one Tab stop moved through with the arrow keys", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll('#thumbnailView > a[tabindex="0"]').length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(1);
+
+        await page.focus("#thumbnailView > a:nth-of-type(1)");
+        await page.keyboard.press("ArrowDown");
+        await page.waitForSelector("#thumbnailView > a:nth-of-type(2):focus");
+        await page.keyboard.press("End");
+        await page.waitForSelector("#thumbnailView > a:last-of-type:focus");
+        await page.keyboard.press("Home");
+        await page.waitForSelector("#thumbnailView > a:first-of-type:focus");
+        await page.keyboard.press("ArrowDown");
+        await kbFocusNext(page);
+        await page.waitForSelector("#viewFindButton:focus");
+      })
+    );
+  });
+
   it("must check that Enter on a thumbnail opens its page", async () => {
     await Promise.all(
       pages.map(async ([browserName, page]) => {
@@ -511,6 +534,7 @@ describe("Keyboard navigation (COR-5127)", () => {
         await page.waitForFunction(
           () => window.PDFViewerApplication.page === 3
         );
+        await page.waitForSelector('.page[data-page-number="3"]:focus');
       })
     );
   });
