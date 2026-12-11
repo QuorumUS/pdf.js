@@ -322,6 +322,30 @@ class PDFSidebar {
     }
   }
 
+  #getControlAfterToggleButton() {
+    const controls =
+      this.toggleButton
+        .closest("#toolbarContainer")
+        ?.querySelectorAll('button, input, select, a[href], [tabindex="0"]') ??
+      [];
+    for (const control of controls) {
+      if (
+        !(
+          this.toggleButton.compareDocumentPosition(control) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ) ||
+        control.disabled ||
+        control.tabIndex < 0 ||
+        control.closest(".hidden") ||
+        control.getClientRects().length === 0
+      ) {
+        continue;
+      }
+      return control;
+    }
+    return null;
+  }
+
   #addEventListeners() {
     const { eventBus, outerContainer } = this;
 
@@ -335,6 +359,45 @@ class PDFSidebar {
 
     this.toggleButton.addEventListener("click", evt => {
       this.toggle(evt);
+    });
+
+    this.toggleButton.addEventListener("keydown", evt => {
+      if (
+        evt.key !== "Tab" ||
+        evt.shiftKey ||
+        evt.altKey ||
+        evt.ctrlKey ||
+        evt.metaKey ||
+        !this.isOpen ||
+        this.active !== SidebarView.THUMBS
+      ) {
+        return;
+      }
+      const thumbnail =
+        this.thumbnailView.querySelector('a[aria-current="page"]') ??
+        this.thumbnailView.querySelector("a");
+      if (thumbnail) {
+        evt.preventDefault();
+        thumbnail.focus();
+      }
+    });
+
+    this.thumbnailView.addEventListener("keydown", evt => {
+      if (
+        evt.key !== "Tab" ||
+        evt.shiftKey ||
+        evt.altKey ||
+        evt.ctrlKey ||
+        evt.metaKey ||
+        evt.target !== this.thumbnailView.lastElementChild
+      ) {
+        return;
+      }
+      const nextControl = this.#getControlAfterToggleButton();
+      if (nextControl) {
+        evt.preventDefault();
+        nextControl.focus();
+      }
     });
 
     // Buttons for switching views.
