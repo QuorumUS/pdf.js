@@ -409,8 +409,15 @@ class PDFSidebar {
         if (evt.target === stops[0]) {
           target = this.toggleButton;
         }
-      } else if (evt.target === stops.at(-1)) {
-        target = this.#getControlAfterToggleButton();
+      } else {
+        const last = stops.at(-1);
+        if (
+          evt.target === last ||
+          (this.thumbnailView.contains(last) &&
+            this.thumbnailView.contains(evt.target))
+        ) {
+          target = this.#getControlAfterToggleButton();
+        }
       }
       if (target) {
         evt.preventDefault();
