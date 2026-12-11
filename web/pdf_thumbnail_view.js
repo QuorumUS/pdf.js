@@ -124,6 +124,9 @@ class PDFThumbnailView {
     anchor.setAttribute("aria-selected", "false");
     anchor.tabIndex = -1;
     anchor.onclick = function () {
+      for (const thumbnail of anchor.parentNode?.children ?? []) {
+        thumbnail.tabIndex = thumbnail === anchor ? 0 : -1;
+      }
       linkService.goToPage(id);
       const pageDiv = linkService.pdfViewer?.getPageView(id - 1)?.div;
       if (pageDiv) {
