@@ -322,6 +322,48 @@ class PDFSidebar {
     }
   }
 
+  #isPlainTab(evt) {
+    return evt.key === "Tab" && !evt.altKey && !evt.ctrlKey && !evt.metaKey;
+  }
+
+  #isTabStop(element) {
+    return (
+      element.tabIndex >= 0 &&
+      !element.disabled &&
+      !element.closest(".hidden") &&
+      element.getClientRects().length > 0
+    );
+  }
+
+  #getSidebarTabStops() {
+    return [
+      ...this.sidebarContainer.querySelectorAll(
+        "button, input, select, a[href], [tabindex]"
+      ),
+    ].filter(element => this.#isTabStop(element));
+  }
+
+  #getControlAfterToggleButton() {
+    const controls =
+      this.toggleButton
+        .closest("#toolbarContainer")
+        ?.querySelectorAll('button, input, select, a[href], [tabindex="0"]') ??
+      [];
+    for (const control of controls) {
+      if (
+        !(
+          this.toggleButton.compareDocumentPosition(control) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ) ||
+        !this.#isTabStop(control)
+      ) {
+        continue;
+      }
+      return control;
+    }
+    return null;
+  }
+
   #addEventListeners() {
     const { eventBus, outerContainer } = this;
 
@@ -335,6 +377,115 @@ class PDFSidebar {
 
     this.toggleButton.addEventListener("click", evt => {
       this.toggle(evt);
+    });
+
+    this.toggleButton.addEventListener("keydown", evt => {
+      if (!this.#isPlainTab(evt) || !this.isOpen) {
+        return;
+      }
+      if (evt.shiftKey) {
+        // The sidebar comes before the toggle button in the DOM: keep the
+        // browser from moving back into it, so Shift+Tab leaves the viewer.
+        this.sidebarContainer.inert = true;
+        setTimeout(() => {
+          this.sidebarContainer.inert = false;
+        });
+        return;
+      }
+      const first = this.#getSidebarTabStops()[0];
+      if (first) {
+        evt.preventDefault();
+        first.focus();
+      }
+    });
+
+    this.sidebarContainer.addEventListener("keydown", evt => {
+      if (!this.#isPlainTab(evt) || !this.isOpen) {
+        return;
+      }
+      const stops = this.#getSidebarTabStops();
+      let target = null;
+      if (evt.shiftKey) {
+        if (evt.target === stops[0]) {
+          target = this.toggleButton;
+        }
+      } else {
+        const last = stops.at(-1);
+        if (
+          evt.target === last ||
+          (this.thumbnailView.contains(last) &&
+            this.thumbnailView.contains(evt.target))
+        ) {
+          target = this.#getControlAfterToggleButton();
+        }
+      }
+      if (target) {
+        evt.preventDefault();
+        target.focus();
+      }
+    });
+
+    this.toggleButton
+      .closest("#toolbarContainer")
+      ?.addEventListener("keydown", evt => {
+        if (
+          !this.#isPlainTab(evt) ||
+          !evt.shiftKey ||
+          !this.isOpen ||
+          evt.target !== this.#getControlAfterToggleButton()
+        ) {
+          return;
+        }
+        const last = this.#getSidebarTabStops().at(-1);
+        if (last) {
+          evt.preventDefault();
+          last.focus();
+        }
+      });
+
+    this.thumbnailView.addEventListener("keydown", evt => {
+      if (evt.altKey || evt.ctrlKey || evt.metaKey) {
+        return;
+      }
+      const current = evt.target.closest?.("#thumbnailView > a");
+      if (!current) {
+        return;
+      }
+      if (evt.key === "Tab" || evt.shiftKey) {
+        return;
+      }
+      if (evt.key === " ") {
+        evt.preventDefault();
+        evt.stopPropagation();
+        current.click();
+        return;
+      }
+      let target = null;
+      switch (evt.key) {
+        case "ArrowDown":
+          target = current.nextElementSibling;
+          break;
+        case "ArrowUp":
+          target = current.previousElementSibling;
+          break;
+        case "Home":
+          target = this.thumbnailView.firstElementChild;
+          break;
+        case "End":
+          target = this.thumbnailView.lastElementChild;
+          break;
+        default:
+          return;
+      }
+      evt.preventDefault();
+      evt.stopPropagation();
+      if (!target) {
+        return;
+      }
+      for (const thumbnail of this.thumbnailView.children) {
+        thumbnail.tabIndex = thumbnail === target ? 0 : -1;
+      }
+      target.focus();
     });
 
     // Buttons for switching views.

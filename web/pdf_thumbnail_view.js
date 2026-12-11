@@ -120,8 +120,19 @@ class PDFThumbnailView {
     anchor.href = linkService.getAnchorUrl("#page=" + id);
     anchor.setAttribute("data-l10n-id", "pdfjs-thumb-page-title");
     anchor.setAttribute("data-l10n-args", this.#pageL10nArgs);
+    anchor.setAttribute("role", "option");
+    anchor.setAttribute("aria-selected", "false");
+    anchor.tabIndex = -1;
     anchor.onclick = function () {
+      for (const thumbnail of anchor.parentNode?.children ?? []) {
+        thumbnail.tabIndex = thumbnail === anchor ? 0 : -1;
+      }
       linkService.goToPage(id);
+      const pageDiv = linkService.pdfViewer?.getPageView(id - 1)?.div;
+      if (pageDiv) {
+        pageDiv.tabIndex = -1;
+        pageDiv.focus({ preventScroll: true });
+      }
       return false;
     };
     this.anchor = anchor;

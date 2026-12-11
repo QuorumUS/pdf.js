@@ -237,6 +237,7 @@ const PDFViewerApplication = {
     // e.g. the various viewer components.
     this.l10n = await this.externalServices.createL10n();
     document.getElementsByTagName("html")[0].dir = this.l10n.getDirection();
+    document.documentElement.lang = this.l10n.getLanguage();
     // Connect Fluent, when necessary, and translate what we already have.
     if (typeof PDFJSDev === "undefined" || !PDFJSDev.test("MOZCENTRAL")) {
       this.l10n.translate(appConfig.appContainer || document.documentElement);
@@ -2916,6 +2917,7 @@ function onKeyDown(evt) {
     curElementTagName === "SELECT" ||
     (curElementTagName === "BUTTON" &&
       (evt.keyCode === /* Enter = */ 13 || evt.keyCode === /* Space = */ 32)) ||
+    (curElementTagName === "A" && evt.keyCode === /* Enter = */ 13) ||
     curElement?.isContentEditable
   ) {
     // Make sure that the secondary toolbar is closed when Escape is pressed.

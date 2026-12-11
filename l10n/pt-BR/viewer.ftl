@@ -264,6 +264,8 @@ pdfjs-page-scale-percent = { $scale }%
 #   $page (Number) - the page number
 pdfjs-page-landmark =
     .aria-label = Página { $page }
+pdfjs-viewer-pages =
+    .aria-label = Páginas do documento
 
 ## Loading indicator messages
 

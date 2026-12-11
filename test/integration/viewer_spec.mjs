@@ -18,6 +18,8 @@ import {
   closePages,
   createPromise,
   getSpanRectFromText,
+  kbFocusNext,
+  kbFocusPrevious,
   loadAndWait,
   scrollIntoView,
   waitForPageRendered,
@@ -438,5 +440,151 @@ describe("PDF viewer", () => {
         })
       );
     });
+  });
+});
+
+describe("Keyboard navigation (COR-5127)", () => {
+  let pages;
+
+  beforeAll(async () => {
+    pages = await loadAndWait("tracemonkey.pdf", ".textLayer .endOfContent");
+  });
+
+  afterAll(async () => {
+    await closePages(pages);
+  });
+
+  it("must check that the pages are not Tab stops", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll(
+              '#viewerContainer .textLayer[tabindex="0"], #viewerContainer .annotationEditorLayer[tabindex="0"]'
+            ).length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(0);
+
+        await page.focus("#secondaryToolbarToggleButton");
+        await page.keyboard.press("Tab");
+        await page.waitForFunction(
+          () =>
+            document.activeElement !==
+            document.getElementById("secondaryToolbarToggleButton")
+        );
+        const isInViewer = await page.evaluate(() =>
+          document
+            .getElementById("viewerContainer")
+            .contains(document.activeElement)
+        );
+        expect(isInViewer).withContext(`In ${browserName}`).toBeFalse();
+      })
+    );
+  });
+
+  it("must check that the pages stay out of the Tab order after an editor tool is turned off", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#editorHighlightButton");
+        await page.waitForSelector(".annotationEditorLayer.highlightEditing");
+        await page.click("#editorHighlightButton");
+        await page.waitForSelector(
+          ".annotationEditorLayer:not(.highlightEditing)"
+        );
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll(
+              '#viewerContainer .textLayer[tabindex="0"], #viewerContainer .annotationEditorLayer[tabindex="0"]'
+            ).length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(0);
+      })
+    );
+  });
+
+  it("must check that Tab from the open sidebar toggle goes through the sidebar into the thumbnails", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#sidebarToggleButton");
+        await page.waitForSelector("#outerContainer.sidebarOpen");
+        await page.waitForSelector("#thumbnailView > a");
+
+        await page.focus("#sidebarToggleButton");
+        await kbFocusNext(page);
+        await page.waitForSelector("#viewThumbnail:focus");
+        await kbFocusNext(page);
+        await page.waitForSelector(
+          '#thumbnailView > a[aria-current="page"]:focus'
+        );
+      })
+    );
+  });
+
+  it("must check that Shift+Tab goes back through the sidebar in reverse order", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.focus("#viewFindButton");
+        await kbFocusPrevious(page);
+        await page.waitForSelector('#thumbnailView > a[tabindex="0"]:focus');
+        await kbFocusPrevious(page);
+        await page.waitForSelector("#viewThumbnail:focus");
+        await kbFocusPrevious(page);
+        await page.waitForSelector("#sidebarToggleButton:focus");
+        await kbFocusPrevious(page);
+        await page.waitForFunction(
+          () =>
+            !document
+              .getElementById("sidebarContainer")
+              .contains(document.activeElement)
+        );
+      })
+    );
+  });
+
+  it("must check that Tab from the last thumbnail returns to the toolbar", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.focus("#thumbnailView > a:last-of-type");
+        await kbFocusNext(page);
+        await page.waitForSelector("#viewFindButton:focus");
+      })
+    );
+  });
+
+  it("must check that the thumbnails are one Tab stop moved through with the arrow keys", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll('#thumbnailView > a[tabindex="0"]').length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(1);
+
+        await page.focus("#thumbnailView > a:nth-of-type(1)");
+        await page.keyboard.press("ArrowDown");
+        await page.waitForSelector("#thumbnailView > a:nth-of-type(2):focus");
+        await page.keyboard.press("End");
+        await page.waitForSelector("#thumbnailView > a:last-of-type:focus");
+        await page.keyboard.press("Home");
+        await page.waitForSelector("#thumbnailView > a:first-of-type:focus");
+        await page.keyboard.press("ArrowDown");
+        await kbFocusNext(page);
+        await page.waitForSelector("#viewFindButton:focus");
+      })
+    );
+  });
+
+  it("must check that Enter on a thumbnail opens its page", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.select("#scaleSelect", "page-fit");
+        await page.focus("#thumbnailView > a:nth-of-type(3)");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(
+          () => window.PDFViewerApplication.page === 3
+        );
+        await page.waitForSelector('.page[data-page-number="3"]:focus');
+      })
+    );
   });
 });

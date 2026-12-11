@@ -155,6 +155,7 @@ class AnnotationEditorLayer {
     switch (mode) {
       case AnnotationEditorType.NONE:
         this.disableTextSelection();
+        this.div.tabIndex = -1;
         this.togglePointerEvents(false);
         this.toggleAnnotationLayerPointerEvents(true);
         this.disableClick();
@@ -346,6 +347,7 @@ class AnnotationEditorLayer {
       classList.remove(`${editorType._type}Editing`);
     }
     this.disableTextSelection();
+    this.div.tabIndex = -1;
     this.toggleAnnotationLayerPointerEvents(true);
 
     this.#isDisabling = false;

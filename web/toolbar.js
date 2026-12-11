@@ -194,7 +194,7 @@ class Toolbar {
         const target = evt.target;
         const pair = pairs.find(
           ([button, params]) =>
-            button?.getAttribute("aria-expanded") === "true" &&
+            button?.getAttribute("aria-checked") === "true" &&
             (button === target || params?.contains(target))
         );
         if (!pair) {
@@ -234,8 +234,8 @@ class Toolbar {
             element === this.#opts.editorFreeTextButton ||
             element === this.#opts.editorStampButton;
           // Read this before dispatching: the mode change updates
-          // aria-expanded synchronously.
-          const wasOpen = element.getAttribute("aria-expanded") === "true";
+          // aria-checked synchronously.
+          const wasOpen = element.getAttribute("aria-checked") === "true";
           eventBus.dispatch(eventName, {
             source: this,
             ...eventDetails,
@@ -355,17 +355,15 @@ class Toolbar {
       editorStampParamsToolbar
     );
     // The tool buttons are radios: screen readers announce the selected one
-    // from aria-checked, not aria-expanded.
+    // from aria-checked, and aria-expanded is not allowed on a radio.
     for (const button of [
       editorFreeTextButton,
       editorHighlightButton,
       editorInkButton,
       editorStampButton,
     ]) {
-      button.setAttribute(
-        "aria-checked",
-        button.getAttribute("aria-expanded") === "true"
-      );
+      button.setAttribute("aria-checked", button.classList.contains("toggled"));
+      button.removeAttribute("aria-expanded");
     }
 
     const isDisable = mode === AnnotationEditorType.DISABLE;
