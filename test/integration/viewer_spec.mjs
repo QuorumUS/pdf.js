@@ -476,6 +476,26 @@ describe("Keyboard navigation (COR-5127)", () => {
     );
   });
 
+  it("must check that the pages stay out of the Tab order after an editor tool is turned off", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#editorHighlightButton");
+        await page.waitForSelector(".annotationEditorLayer.highlightEditing");
+        await page.click("#editorHighlightButton");
+        await page.waitForSelector(
+          ".annotationEditorLayer:not(.highlightEditing)"
+        );
+        const tabStops = await page.evaluate(
+          () =>
+            document.querySelectorAll(
+              '#viewerContainer .textLayer[tabindex="0"], #viewerContainer .annotationEditorLayer[tabindex="0"]'
+            ).length
+        );
+        expect(tabStops).withContext(`In ${browserName}`).toEqual(0);
+      })
+    );
+  });
+
   it("must check that Tab from the open sidebar toggle goes into the thumbnails", async () => {
     await Promise.all(
       pages.map(async ([browserName, page]) => {
