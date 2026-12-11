@@ -111,6 +111,7 @@ class PDFSidebar {
     this.eventBus = eventBus;
 
     this.#isRTL = l10n.getDirection() === "rtl";
+    this.sidebarContainer.inert = true;
     this.#addEventListeners();
   }
 
@@ -243,6 +244,7 @@ class PDFSidebar {
       return;
     }
     this.isOpen = true;
+    this.sidebarContainer.inert = false;
     toggleExpandedBtn(this.toggleButton, true);
 
     this.outerContainer.classList.add("sidebarMoving", "sidebarOpen");
@@ -261,6 +263,7 @@ class PDFSidebar {
       return;
     }
     this.isOpen = false;
+    this.sidebarContainer.inert = true;
     toggleExpandedBtn(this.toggleButton, false);
 
     this.outerContainer.classList.add("sidebarMoving");
@@ -388,7 +391,7 @@ class PDFSidebar {
         // browser from moving back into it, so Shift+Tab leaves the viewer.
         this.sidebarContainer.inert = true;
         setTimeout(() => {
-          this.sidebarContainer.inert = false;
+          this.sidebarContainer.inert = !this.isOpen;
         });
         return;
       }
