@@ -1772,7 +1772,7 @@ dialog :link {
   box-shadow: 0 0 0 4px rgb(0 0 0);
 }
 
-#thumbnailView > a:focus-visible {
+#outerContainer #thumbnailView > a:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
