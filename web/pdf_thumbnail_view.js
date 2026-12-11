@@ -122,6 +122,11 @@ class PDFThumbnailView {
     anchor.setAttribute("data-l10n-args", this.#pageL10nArgs);
     anchor.onclick = function () {
       linkService.goToPage(id);
+      const pageDiv = linkService.pdfViewer?.getPageView(id - 1)?.div;
+      if (pageDiv) {
+        pageDiv.tabIndex = -1;
+        pageDiv.focus({ preventScroll: true });
+      }
       return false;
     };
     this.anchor = anchor;
