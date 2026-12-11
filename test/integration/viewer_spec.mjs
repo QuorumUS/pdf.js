@@ -19,6 +19,7 @@ import {
   createPromise,
   getSpanRectFromText,
   kbFocusNext,
+  kbFocusPrevious,
   loadAndWait,
   scrollIntoView,
   waitForPageRendered,
@@ -496,7 +497,7 @@ describe("Keyboard navigation (COR-5127)", () => {
     );
   });
 
-  it("must check that Tab from the open sidebar toggle goes into the thumbnails", async () => {
+  it("must check that Tab from the open sidebar toggle goes through the sidebar into the thumbnails", async () => {
     await Promise.all(
       pages.map(async ([browserName, page]) => {
         await page.click("#sidebarToggleButton");
@@ -505,8 +506,31 @@ describe("Keyboard navigation (COR-5127)", () => {
 
         await page.focus("#sidebarToggleButton");
         await kbFocusNext(page);
+        await page.waitForSelector("#viewThumbnail:focus");
+        await kbFocusNext(page);
         await page.waitForSelector(
           '#thumbnailView > a[aria-current="page"]:focus'
+        );
+      })
+    );
+  });
+
+  it("must check that Shift+Tab goes back through the sidebar in reverse order", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.focus("#viewFindButton");
+        await kbFocusPrevious(page);
+        await page.waitForSelector('#thumbnailView > a[tabindex="0"]:focus');
+        await kbFocusPrevious(page);
+        await page.waitForSelector("#viewThumbnail:focus");
+        await kbFocusPrevious(page);
+        await page.waitForSelector("#sidebarToggleButton:focus");
+        await kbFocusPrevious(page);
+        await page.waitForFunction(
+          () =>
+            !document
+              .getElementById("sidebarContainer")
+              .contains(document.activeElement)
         );
       })
     );
