@@ -466,7 +466,12 @@ describe("Keyboard navigation (COR-5127)", () => {
         expect(tabStops).withContext(`In ${browserName}`).toEqual(0);
 
         await page.focus("#secondaryToolbarToggleButton");
-        await kbFocusNext(page);
+        await page.keyboard.press("Tab");
+        await page.waitForFunction(
+          () =>
+            document.activeElement !==
+            document.getElementById("secondaryToolbarToggleButton")
+        );
         const isInViewer = await page.evaluate(() =>
           document
             .getElementById("viewerContainer")
