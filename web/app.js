@@ -2916,6 +2916,7 @@ function onKeyDown(evt) {
     curElementTagName === "SELECT" ||
     (curElementTagName === "BUTTON" &&
       (evt.keyCode === /* Enter = */ 13 || evt.keyCode === /* Space = */ 32)) ||
+    (curElementTagName === "A" && evt.keyCode === /* Enter = */ 13) ||
     curElement?.isContentEditable
   ) {
     // Make sure that the secondary toolbar is closed when Escape is pressed.
