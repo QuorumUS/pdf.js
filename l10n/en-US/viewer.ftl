@@ -214,8 +214,6 @@ pdfjs-thumb-page-title =
 
 # Variables:
 #   $page (Number) - the page number
-pdfjs-thumb-page-canvas =
-    .aria-label = Thumbnail of Page { $page }
 
 ## Find panel button title and messages
 

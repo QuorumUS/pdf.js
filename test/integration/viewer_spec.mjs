@@ -700,4 +700,64 @@ describe("Keyboard navigation (COR-5127)", () => {
       })
     );
   });
+
+  it("must check that the password field is a text field again after the dialog closes", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() => {
+          const { passwordPrompt } = window.PDFViewerApplication;
+          passwordPrompt.setUpdateCallback(() => {}, 1);
+          passwordPrompt.open();
+        });
+        await page.waitForSelector('#passwordDialog input[type="password"]');
+        await page.click("#passwordCancel");
+        await page.waitForSelector("#passwordDialog", { hidden: true });
+        const passwordFields = await page.evaluate(
+          () => document.querySelectorAll('input[type="password"]').length
+        );
+        expect(passwordFields).withContext(`In ${browserName}`).toEqual(0);
+      })
+    );
+  });
+
+  it("must check that closing the sidebar from inside it moves focus to the sidebar toggle", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.open()
+        );
+        await page.waitForSelector("#outerContainer.sidebarOpen");
+        await page.waitForSelector("#thumbnailView > a");
+        await page.focus('#thumbnailView > a[tabindex="0"]');
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+        await page.waitForSelector("#sidebarToggleButton:focus");
+      })
+    );
+  });
+
+  it("must check that an invalid page number is not announced", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const requested = await page.evaluate(() => {
+          const { l10n } = window.PDFViewerApplication;
+          const ids = [];
+          const get = l10n.get.bind(l10n);
+          l10n.get = (id, ...args) => {
+            ids.push(id);
+            return get(id, ...args);
+          };
+          const input = document.getElementById("pageNumber");
+          input.value = "999";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          l10n.get = get;
+          return ids;
+        });
+        expect(requested)
+          .withContext(`In ${browserName}`)
+          .not.toContain("pdfjs-page-announcement");
+      })
+    );
+  });
 });

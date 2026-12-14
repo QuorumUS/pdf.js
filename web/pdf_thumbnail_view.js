@@ -436,11 +436,6 @@ class PDFThumbnailView {
     this.pageLabel = typeof label === "string" ? label : null;
 
     this.anchor.setAttribute("data-l10n-args", this.#pageL10nArgs);
-
-    if (this.renderingState !== RenderingStates.FINISHED) {
-      return;
-    }
-    this.image?.setAttribute("data-l10n-args", this.#pageL10nArgs);
   }
 }
 

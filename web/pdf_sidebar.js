@@ -263,6 +263,9 @@ class PDFSidebar {
       return;
     }
     this.isOpen = false;
+    if (this.sidebarContainer.contains(document.activeElement)) {
+      this.toggleButton.focus();
+    }
     this.sidebarContainer.inert = true;
     toggleExpandedBtn(this.toggleButton, false);
 

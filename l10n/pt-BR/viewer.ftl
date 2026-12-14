@@ -211,8 +211,6 @@ pdfjs-thumb-page-title =
     .title = Página { $page }
 # Variables:
 #   $page (Number) - the page number
-pdfjs-thumb-page-canvas =
-    .aria-label = Miniatura da página { $page }
 
 ## Find panel button title and messages
 
