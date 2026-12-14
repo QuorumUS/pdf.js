@@ -76,6 +76,7 @@ class PasswordPrompt {
       throw ex;
     }
 
+    this.input.type = "password";
     const passwordIncorrect =
       this.#reason === PasswordResponses.INCORRECT_PASSWORD;
 

@@ -689,4 +689,15 @@ describe("Keyboard navigation (COR-5127)", () => {
       })
     );
   });
+
+  it("must check that the page has no password field until a password is asked", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const passwordFields = await page.evaluate(
+          () => document.querySelectorAll('input[type="password"]').length
+        );
+        expect(passwordFields).withContext(`In ${browserName}`).toEqual(0);
+      })
+    );
+  });
 });
