@@ -2237,10 +2237,7 @@ if (typeof PDFJSDev === "undefined" || PDFJSDev.test("GENERIC")) {
       }
 
       /* allow s3 hosted files */
-      if (
-        fileOrigin === "https://s3.amazonaws.com" ||
-        fileOrigin.endsWith(".s3.amazonaws.com")
-      ) {
+      if (fileOrigin === "https://s3.amazonaws.com" || fileOrigin.endsWith(".s3.amazonaws.com")) {
         return;
       }
 
