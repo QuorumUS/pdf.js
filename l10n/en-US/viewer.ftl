@@ -275,6 +275,20 @@ pdfjs-page-landmark =
     .aria-label = Page { $page }
 pdfjs-viewer-pages =
     .aria-label = Document pages
+# Variables:
+#   $page (Number) - the page number
+#   $pagesCount (Number) - the total number of pages in the document
+pdfjs-page-announcement = Page { $page } of { $pagesCount }
+pdfjs-sidebar-views-group =
+    .aria-label = Sidebar views
+pdfjs-editor-tools-group =
+    .aria-label = Editing tools
+pdfjs-cursor-tools-group =
+    .aria-label = Cursor tools
+pdfjs-scroll-mode-group =
+    .aria-label = Scrolling
+pdfjs-spread-mode-group =
+    .aria-label = Page spreads
 
 ## Loading indicator messages
 

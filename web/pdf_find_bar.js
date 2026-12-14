@@ -65,6 +65,7 @@ class PDFFindBar {
           break;
         case 27: // Escape
           this.close();
+          this.toggleButton.focus();
           break;
       }
     });

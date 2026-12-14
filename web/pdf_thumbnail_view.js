@@ -239,8 +239,7 @@ class PDFThumbnailView {
 
     const image = document.createElement("img");
     image.className = "thumbnailImage";
-    image.setAttribute("data-l10n-id", "pdfjs-thumb-page-canvas");
-    image.setAttribute("data-l10n-args", this.#pageL10nArgs);
+    image.alt = "";
     image.src = reducedCanvas.toDataURL();
     this.image = image;
 

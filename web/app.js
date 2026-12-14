@@ -2237,7 +2237,10 @@ if (typeof PDFJSDev === "undefined" || PDFJSDev.test("GENERIC")) {
       }
 
       /* allow s3 hosted files */
-      if (fileOrigin === "https://s3.amazonaws.com" || fileOrigin.endsWith(".s3.amazonaws.com")) {
+      if (
+        fileOrigin === "https://s3.amazonaws.com" ||
+        fileOrigin.endsWith(".s3.amazonaws.com")
+      ) {
         return;
       }
 
@@ -2434,6 +2437,18 @@ function onPageNumberChanged(evt) {
   if (evt.value !== "") {
     this.pdfLinkService.goToPage(evt.value);
   }
+  this.l10n
+    .get("pdfjs-page-announcement", {
+      page: pdfViewer.currentPageNumber,
+      pagesCount: pdfViewer.pagesCount,
+    })
+    .then(msg => {
+      const status = document.getElementById("a11yStatus");
+      if (status) {
+        status.textContent = "";
+        setTimeout(() => (status.textContent = msg), 100);
+      }
+    });
 
   // Ensure that the page number input displays the correct value, even if the
   // value entered by the user was invalid (e.g. a floating point number).

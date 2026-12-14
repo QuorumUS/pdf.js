@@ -618,4 +618,75 @@ describe("Keyboard navigation (COR-5127)", () => {
       })
     );
   });
+
+  it("must check that Escape in the find bar returns focus to the Find button", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#viewFindButton");
+        await page.waitForSelector("#findInput", { visible: true });
+        await page.focus("#findInput");
+        await page.keyboard.press("Escape");
+        await page.waitForSelector("#findbar", { hidden: true });
+        const focusedId = await page.evaluate(() => document.activeElement.id);
+        expect(focusedId)
+          .withContext(`In ${browserName}`)
+          .toEqual("viewFindButton");
+      })
+    );
+  });
+
+  it("must check that going to a page announces it", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() => {
+          const input = document.getElementById("pageNumber");
+          input.value = "5";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        await page.waitForFunction(
+          () => document.getElementById("a11yStatus").textContent !== ""
+        );
+        const status = await page.evaluate(
+          () => document.getElementById("a11yStatus").textContent
+        );
+        expect(status).withContext(`In ${browserName}`).toContain("5");
+        expect(status).withContext(`In ${browserName}`).toContain("14");
+      })
+    );
+  });
+
+  it("must check that the thumbnail images are not read twice", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.open()
+        );
+        await page.waitForSelector("#thumbnailView img.thumbnailImage");
+        const img = await page.evaluate(() => {
+          const el = document.querySelector(
+            "#thumbnailView img.thumbnailImage"
+          );
+          return { alt: el.getAttribute("alt"), label: el.ariaLabel };
+        });
+        expect(img.alt).withContext(`In ${browserName}`).toEqual("");
+        expect(img.label).withContext(`In ${browserName}`).toBeNull();
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+      })
+    );
+  });
+
+  it("must check that every group of options has a name", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const unnamed = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('[role="radiogroup"]'))
+            .filter(group => !group.getAttribute("aria-label"))
+            .map(group => group.id)
+        );
+        expect(unnamed).withContext(`In ${browserName}`).toEqual([]);
+      })
+    );
+  });
 });
