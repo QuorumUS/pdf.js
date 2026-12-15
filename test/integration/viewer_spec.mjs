@@ -712,10 +712,9 @@ describe("Keyboard navigation (COR-5127)", () => {
         await page.waitForSelector('#passwordDialog input[type="password"]');
         await page.click("#passwordCancel");
         await page.waitForSelector("#passwordDialog", { hidden: true });
-        const passwordFields = await page.evaluate(
-          () => document.querySelectorAll('input[type="password"]').length
+        await page.waitForFunction(
+          () => !document.querySelector('input[type="password"]')
         );
-        expect(passwordFields).withContext(`In ${browserName}`).toEqual(0);
       })
     );
   });
