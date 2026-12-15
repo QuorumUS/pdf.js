@@ -829,6 +829,20 @@ function toggleCheckedBtn(button, toggle, view = null) {
   view?.classList.toggle("hidden", !toggle);
 }
 
+let announceTimeout = null;
+
+function announce(text) {
+  const status = document.getElementById("a11yStatus");
+  if (!status) {
+    return;
+  }
+  clearTimeout(announceTimeout);
+  status.textContent = "";
+  announceTimeout = setTimeout(() => {
+    status.textContent = text;
+  }, 100);
+}
+
 function toggleExpandedBtn(button, toggle, view = null) {
   button.classList.toggle("toggled", toggle);
   button.setAttribute("aria-expanded", toggle);
@@ -857,6 +871,7 @@ const calcRound =
 
 export {
   animationStarted,
+  announce,
   apiPageLayoutToViewerModes,
   apiPageModeToSidebarView,
   approximateFraction,

@@ -587,4 +587,212 @@ describe("Keyboard navigation (COR-5127)", () => {
       })
     );
   });
+
+  it("must check that a sidebar opened and closed at once stays out of the Tab order", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+        await page.waitForSelector("#outerContainer:not(.sidebarMoving)");
+        await page.evaluate(() => {
+          const { pdfSidebar } = window.PDFViewerApplication;
+          pdfSidebar.open();
+          pdfSidebar.close();
+        });
+        await page.focus("#sidebarToggleButton");
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Tab");
+        await page.keyboard.up("Shift");
+        await page.waitForFunction(
+          () =>
+            document.activeElement !==
+            document.getElementById("sidebarToggleButton")
+        );
+        const isInSidebar = await page.evaluate(() =>
+          document
+            .getElementById("sidebarContainer")
+            .contains(document.activeElement)
+        );
+        expect(isInSidebar).withContext(`In ${browserName}`).toBeFalse();
+      })
+    );
+  });
+
+  it("must check that Escape in the find bar returns focus to the Find button", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.click("#viewFindButton");
+        await page.waitForSelector("#findInput", { visible: true });
+        await page.focus("#findInput");
+        await page.keyboard.press("Escape");
+        await page.waitForSelector("#findbar", { hidden: true });
+        const focusedId = await page.evaluate(() => document.activeElement.id);
+        expect(focusedId)
+          .withContext(`In ${browserName}`)
+          .toEqual("viewFindButton");
+      })
+    );
+  });
+
+  it("must check that going to a page announces it", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() => {
+          const input = document.getElementById("pageNumber");
+          input.value = "5";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        await page.waitForFunction(
+          () => document.getElementById("a11yStatus").textContent !== ""
+        );
+        const status = await page.evaluate(
+          () => document.getElementById("a11yStatus").textContent
+        );
+        expect(status).withContext(`In ${browserName}`).toContain("5");
+        expect(status).withContext(`In ${browserName}`).toContain("14");
+      })
+    );
+  });
+
+  it("must check that the thumbnail images are not read twice", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.open()
+        );
+        await page.waitForSelector("#thumbnailView img.thumbnailImage");
+        const img = await page.evaluate(() => {
+          const el = document.querySelector(
+            "#thumbnailView img.thumbnailImage"
+          );
+          return { alt: el.getAttribute("alt"), label: el.ariaLabel };
+        });
+        expect(img.alt).withContext(`In ${browserName}`).toEqual("");
+        expect(img.label).withContext(`In ${browserName}`).toBeNull();
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+      })
+    );
+  });
+
+  it("must check that every group of options has a name", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const unnamed = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('[role="radiogroup"]'))
+            .filter(group => !group.getAttribute("aria-label"))
+            .map(group => group.id)
+        );
+        expect(unnamed).withContext(`In ${browserName}`).toEqual([]);
+      })
+    );
+  });
+
+  it("must check that the page has no password field until a password is asked", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const passwordFields = await page.evaluate(
+          () => document.querySelectorAll('input[type="password"]').length
+        );
+        expect(passwordFields).withContext(`In ${browserName}`).toEqual(0);
+      })
+    );
+  });
+
+  it("must check that the password field is a text field again after the dialog closes", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() => {
+          const { passwordPrompt } = window.PDFViewerApplication;
+          passwordPrompt.setUpdateCallback(() => {}, 1);
+          passwordPrompt.open();
+        });
+        await page.waitForSelector('#passwordDialog input[type="password"]');
+        await page.click("#passwordCancel");
+        await page.waitForSelector("#passwordDialog", { hidden: true });
+        await page.waitForFunction(
+          () => !document.querySelector('input[type="password"]')
+        );
+      })
+    );
+  });
+
+  it("must check that closing the sidebar from inside it moves focus to the sidebar toggle", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.open()
+        );
+        await page.waitForSelector("#outerContainer.sidebarOpen");
+        await page.waitForSelector("#thumbnailView > a");
+        await page.focus('#thumbnailView > a[tabindex="0"]');
+        await page.evaluate(() =>
+          window.PDFViewerApplication.pdfSidebar.close()
+        );
+        await page.waitForSelector("#sidebarToggleButton:focus");
+      })
+    );
+  });
+
+  it("must check that an invalid page number is not announced", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        const requested = await page.evaluate(() => {
+          const { l10n } = window.PDFViewerApplication;
+          const ids = [];
+          const get = l10n.get.bind(l10n);
+          l10n.get = (id, ...args) => {
+            ids.push(id);
+            return get(id, ...args);
+          };
+          const input = document.getElementById("pageNumber");
+          input.value = "999";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          l10n.get = get;
+          return ids;
+        });
+        expect(requested)
+          .withContext(`In ${browserName}`)
+          .not.toContain("pdfjs-page-announcement");
+      })
+    );
+  });
+});
+
+describe("Page announcement with page labels (COR-5127)", () => {
+  let pages;
+
+  beforeAll(async () => {
+    pages = await loadAndWait("bug793632.pdf", "#viewer .page");
+  });
+
+  afterAll(async () => {
+    await closePages(pages);
+  });
+
+  it("must check that going to a page announces its label", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.waitForFunction(
+          () => window.PDFViewerApplication.pdfViewer.currentPageLabel === "i"
+        );
+        await page.evaluate(() => {
+          const input = document.getElementById("pageNumber");
+          input.value = "ii";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        await page.waitForFunction(
+          () => document.getElementById("a11yStatus").textContent !== ""
+        );
+        const status = await page.evaluate(() =>
+          document
+            .getElementById("a11yStatus")
+            .textContent.replaceAll(/[\u2068\u2069]/g, "")
+        );
+        expect(status).withContext(`In ${browserName}`).toEqual("Page ii of 4");
+      })
+    );
+  });
 });

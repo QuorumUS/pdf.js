@@ -203,16 +203,12 @@ pdfjs-findbar-button =
 pdfjs-findbar-button-label = Procurar
 pdfjs-additional-layers = Camadas adicionais
 
-## Thumbnails panel item (tooltip and alt text for images)
+## Thumbnails panel item (tooltip)
 
 # Variables:
 #   $page (Number) - the page number
 pdfjs-thumb-page-title =
     .title = Página { $page }
-# Variables:
-#   $page (Number) - the page number
-pdfjs-thumb-page-canvas =
-    .aria-label = Miniatura da página { $page }
 
 ## Find panel button title and messages
 
@@ -266,6 +262,20 @@ pdfjs-page-landmark =
     .aria-label = Página { $page }
 pdfjs-viewer-pages =
     .aria-label = Páginas do documento
+# Variables:
+#   $page (Number) - the page number
+#   $pagesCount (Number) - the total number of pages in the document
+pdfjs-page-announcement = Página { $page } de { $pagesCount }
+pdfjs-sidebar-views-group =
+    .aria-label = Visualizações do painel lateral
+pdfjs-editor-tools-group =
+    .aria-label = Ferramentas de edição
+pdfjs-cursor-tools-group =
+    .aria-label = Ferramentas do cursor
+pdfjs-scroll-mode-group =
+    .aria-label = Rolagem
+pdfjs-spread-mode-group =
+    .aria-label = Páginas lado a lado
 
 ## Loading indicator messages
 

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
+import { announce, toggleExpandedBtn } from "./ui_utils.js";
 import { FindState } from "./pdf_find_controller.js";
-import { toggleExpandedBtn } from "./ui_utils.js";
 
 const MATCHES_COUNT_LIMIT = 1000;
 
@@ -65,6 +65,7 @@ class PDFFindBar {
           break;
         case 27: // Escape
           this.close();
+          this.toggleButton.focus();
           break;
       }
     });
@@ -112,24 +113,22 @@ class PDFFindBar {
   }
 
   #announceFindStatus() {
-    const status = document.getElementById("a11yStatus");
-    if (!status) {
-      return;
-    }
     let timeout = null;
-    const announce = () => {
+    let lastText = "";
+    const onChange = () => {
       clearTimeout(timeout);
       timeout = setTimeout(() => {
         const text = [this.findResultsCount, this.findMsg]
           .map(el => el.textContent.trim())
           .filter(Boolean)
           .join(". ");
-        if (text !== status.textContent) {
-          status.textContent = text;
+        if (text && text !== lastText) {
+          announce(text);
         }
+        lastText = text;
       }, 1000);
     };
-    const observer = new MutationObserver(announce);
+    const observer = new MutationObserver(onChange);
     for (const el of [this.findResultsCount, this.findMsg]) {
       observer.observe(el, {
         childList: true,

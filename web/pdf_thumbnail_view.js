@@ -239,8 +239,7 @@ class PDFThumbnailView {
 
     const image = document.createElement("img");
     image.className = "thumbnailImage";
-    image.setAttribute("data-l10n-id", "pdfjs-thumb-page-canvas");
-    image.setAttribute("data-l10n-args", this.#pageL10nArgs);
+    image.alt = "";
     image.src = reducedCanvas.toDataURL();
     this.image = image;
 
@@ -437,11 +436,6 @@ class PDFThumbnailView {
     this.pageLabel = typeof label === "string" ? label : null;
 
     this.anchor.setAttribute("data-l10n-args", this.#pageL10nArgs);
-
-    if (this.renderingState !== RenderingStates.FINISHED) {
-      return;
-    }
-    this.image?.setAttribute("data-l10n-args", this.#pageL10nArgs);
   }
 }
 

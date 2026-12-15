@@ -21,6 +21,7 @@
 
 import {
   animationStarted,
+  announce,
   apiPageLayoutToViewerModes,
   apiPageModeToSidebarView,
   AutoPrintRegExp,
@@ -1144,13 +1145,7 @@ const PDFViewerApplication = {
     await (this.pdfDocument?.annotationStorage.size > 0
       ? this.save()
       : this.download());
-    this.l10n.get("pdfjs-download-complete").then(msg => {
-      const status = document.getElementById("a11yStatus");
-      if (status) {
-        status.textContent = "";
-        setTimeout(() => (status.textContent = msg), 100);
-      }
-    });
+    this.l10n.get("pdfjs-download-complete").then(announce);
     classList.remove("wait");
   },
 
@@ -2431,8 +2426,17 @@ function onPageNumberChanged(evt) {
   const { pdfViewer } = this;
   // Note that for `<input type="number">` HTML elements, an empty string will
   // be returned for non-number inputs; hence we simply do nothing in that case.
+  const previousPageNumber = pdfViewer.currentPageNumber;
   if (evt.value !== "") {
     this.pdfLinkService.goToPage(evt.value);
+  }
+  if (pdfViewer.currentPageNumber !== previousPageNumber) {
+    this.l10n
+      .get("pdfjs-page-announcement", {
+        page: pdfViewer.currentPageLabel ?? pdfViewer.currentPageNumber,
+        pagesCount: pdfViewer.pagesCount,
+      })
+      .then(announce);
   }
 
   // Ensure that the page number input displays the correct value, even if the
