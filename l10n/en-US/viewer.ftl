@@ -205,15 +205,12 @@ pdfjs-findbar-button =
 pdfjs-findbar-button-label = Find
 pdfjs-additional-layers = Additional Layers
 
-## Thumbnails panel item (tooltip and alt text for images)
+## Thumbnails panel item (tooltip)
 
 # Variables:
 #   $page (Number) - the page number
 pdfjs-thumb-page-title =
     .title = Page { $page }
-
-# Variables:
-#   $page (Number) - the page number
 
 ## Find panel button title and messages
 
