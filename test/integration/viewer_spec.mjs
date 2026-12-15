@@ -760,3 +760,39 @@ describe("Keyboard navigation (COR-5127)", () => {
     );
   });
 });
+
+describe("Page announcement with page labels (COR-5127)", () => {
+  let pages;
+
+  beforeAll(async () => {
+    pages = await loadAndWait("bug793632.pdf", "#viewer .page");
+  });
+
+  afterAll(async () => {
+    await closePages(pages);
+  });
+
+  it("must check that going to a page announces its label", async () => {
+    await Promise.all(
+      pages.map(async ([browserName, page]) => {
+        await page.waitForFunction(
+          () => window.PDFViewerApplication.pdfViewer.currentPageLabel === "i"
+        );
+        await page.evaluate(() => {
+          const input = document.getElementById("pageNumber");
+          input.value = "ii";
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        await page.waitForFunction(
+          () => document.getElementById("a11yStatus").textContent !== ""
+        );
+        const status = await page.evaluate(() =>
+          document
+            .getElementById("a11yStatus")
+            .textContent.replaceAll(/[\u2068\u2069]/g, "")
+        );
+        expect(status).withContext(`In ${browserName}`).toEqual("Page ii of 4");
+      })
+    );
+  });
+});
